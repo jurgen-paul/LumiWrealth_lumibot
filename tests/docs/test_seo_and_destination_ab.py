@@ -111,8 +111,11 @@ POSTHOG_JS = DOCSRC / "_html" / "posthog.js"
 CUSTOM_CSS = DOCSRC / "_html" / "custom.css"
 DESTINATION_FLAG = "lumibot_docs_destination_ab_v1"
 CHALLENGE_FLAG = "lumibot_docs_challenge_ab_v1"
-TRAILER_SRC = "https://www.youtube-nocookie.com/embed/FitcOYOth4k?rel=0&modestbranding=1&playsinline=1"
 MCP_SETUP_URL = "https://botspot.trade/agents"
+FOOTER_CHALLENGE_URL = (
+    "https://botspot.trade/challenges?utm_source=lumibot_docs&utm_medium=page_footer"
+    "&utm_campaign=ai_trading_challenge&utm_content=every_page_note_challenge"
+)
 AUTHORED_LINKS = {
     "sales": (
         "https://botspot.trade/sales?showLogin=1&utm_source=documentation&utm_medium=exchange_page"
@@ -266,6 +269,9 @@ article.setAttribute('role', 'main');
 content.appendChild(article);
 const footer = document.createElement('footer');
 footer.appendChild(anchor('https://lumibot.lumiwealth.com/next.html', 'Next'));
+const footerChallenge = anchor(scenario.footerChallengeUrl, 'Join Free');
+footerChallenge.setAttribute('data-footer-challenge-link', '1');
+footer.appendChild(footerChallenge);
 content.appendChild(footer);
 const section = document.createElement('section');
 article.appendChild(section);
@@ -356,6 +362,8 @@ for (callbackIndex = 0; callbackIndex < callbackCount; callbackIndex++) {
 function describeRibbon(el) {
   const inside = elementsIn(el);
   const badge = inside.find((n) => n.matches('.lumibot-challenge-ribbon-badge'));
+  const prize = inside.find((n) => n.matches('.lumibot-challenge-ribbon-prize'));
+  const sep = inside.find((n) => n.matches('.lumibot-challenge-ribbon-sep'));
   const desktopCopy = inside.find((n) => n.matches('.lumibot-challenge-ribbon-copy-desktop'));
   const mobileCopy = inside.find((n) => n.matches('.lumibot-challenge-ribbon-copy-mobile'));
   const cta = inside.find((n) => n.matches('.lumibot-challenge-ribbon-cta'));
@@ -364,7 +372,10 @@ function describeRibbon(el) {
   const closeBtn = inside.find((n) => n.matches('.lumibot-challenge-ribbon-close'));
   return {
     arm: el.getAttribute('data-experiment-arm'),
-    badge: badge ? badge.textContent : null,
+    ariaLabel: el.getAttribute('aria-label'),
+    hasBadge: Boolean(badge),
+    prize: prize ? prize.textContent : null,
+    sep: sep ? sep.textContent : null,
     desktopCopy: desktopCopy ? desktopCopy.textContent : null,
     mobileCopy: mobileCopy ? mobileCopy.textContent : null,
     ctaHref: cta ? cta.href : null,
@@ -382,37 +393,7 @@ if (scenario.dismissRibbonClick && ribbonsBeforeDismiss.length) {
 }
 const ribbons = elementsIn(body).filter((el) => el.matches('.lumibot-challenge-ribbon'));
 const trailers = elementsIn(body).filter((el) => el.matches('.lumibot-bootcamp-trailer'));
-function placementOf(block) {
-  if (callouts.length && block.previousSibling === callouts[0]) return 'after first callout';
-  const next = block.nextSibling;
-  if (next && next.tagName === 'SECTION') {
-    const heading = next.childNodes.find((child) => child.nodeType === 1 && /^H[1-6]$/.test(child.tagName));
-    return 'before section ' + (heading ? heading.textContent : '?');
-  }
-  if (!next && block.parentNode === article) return 'end of article';
-  return 'elsewhere';
-}
-function describeTrailer(block) {
-  const inside = elementsIn(block);
-  const iframe = inside.find((el) => el.tagName === 'IFRAME');
-  const eyebrow = inside.find((el) => el.matches('.lumibot-bootcamp-trailer-eyebrow'));
-  const heading = inside.find((el) => el.matches('.lumibot-bootcamp-trailer-title'));
-  const paragraph = inside.find((el) => el.matches('.lumibot-bootcamp-trailer-text')) || inside.find((el) => el.tagName === 'P');
-  const links = inside.filter((el) => el.tagName === 'A');
-  return {
-    placement: placementOf(block),
-    insideArticle: elementsIn(article).includes(block),
-    afterFirstCallout: callouts.length > 0 && block.previousSibling === callouts[0],
-    eyebrow: eyebrow ? eyebrow.textContent : null,
-    title: heading ? heading.textContent : null,
-    iframe: iframe ? iframe.attributes : null,
-    text: paragraph ? paragraph.textContent : null,
-    linkCount: links.length,
-    linkText: links.length ? links[0].textContent : null,
-    linkHref: links.length ? links[0].href : null,
-    linkClass: links.length ? links[0].className : null,
-  };
-}
+const iframes = elementsIn(body).filter((el) => el.tagName === 'IFRAME');
 
 function click(element) {
   const link = new URL(element.href);
@@ -422,7 +403,7 @@ function click(element) {
 }
 Object.values(authored).forEach(click);
 calloutLinks.forEach(click);
-trailers.forEach((block) => elementsIn(block).filter((el) => el.tagName === 'A').forEach(click));
+click(footerChallenge);
 ribbons.forEach((el) => elementsIn(el).filter((n) => n.tagName === 'A').forEach(click));
 
 const links = {};
@@ -436,8 +417,10 @@ console.log(JSON.stringify({
   links,
   adjacent: adjacentOut,
   calloutLinks: calloutLinks.map((link) => link.href),
+  footerChallengeHref: footerChallenge.href,
   ribbons: ribbons.map(describeRibbon),
-  trailers: trailers.map(describeTrailer),
+  trailersCount: trailers.length,
+  iframesCount: iframes.length,
   storage: store,
   clicks: events.filter((event) => event.name === 'lumibot_docs_botspot_click').map((event) => ({
     href: event.properties.link_href,
@@ -453,10 +436,7 @@ console.log(JSON.stringify({
 def run_docs_experiment(flags, *, path="/brokers.ccxt.okx.html", layout=None, flag_callbacks=1,
                         callout_bottom=1400, inner_height=800, host="https://lumibot.lumiwealth.com",
                         dismissed_ribbon=False, dismiss_ribbon_click=False):
-    """Run posthog.js on a fake docs page; ``flags`` may be a list (one map per flag callback).
-
-    By default every callout ends below an 800px viewport, so the trailer goes right after the first.
-    """
+    """Run posthog.js on a fake docs page; ``flags`` may be a list (one map per flag callback)."""
     node = shutil.which("node")
     assert node, "Node.js is required for the documentation JavaScript contract test"
     scenario = {
@@ -464,6 +444,7 @@ def run_docs_experiment(flags, *, path="/brokers.ccxt.okx.html", layout=None, fl
         "flags": flags,
         "layout": DEFAULT_LAYOUT if layout is None else layout,
         "links": AUTHORED_LINKS,
+        "footerChallengeUrl": FOOTER_CHALLENGE_URL,
         "flagCallbacks": flag_callbacks,
         "calloutBottom": callout_bottom,
         "innerHeight": inner_height,
@@ -522,7 +503,8 @@ def test_destination_ab_v1_still_runs_when_challenge_flag_returns_nothing(challe
         "lookalike": AUTHORED_LINKS["lookalike"],
     }
     assert result["calloutLinks"] == [MCP_SETUP_URL, MCP_SETUP_URL]
-    assert result["trailers"] == []
+    assert result["trailersCount"] == 0
+    assert result["iframesCount"] == 0
     assert result["ribbons"] == []
     assert result["clicks"], "BotSpot clicks should still be captured"
     assert {(c["flag"], c["arm"]) for c in result["clicks"]} == {(DESTINATION_FLAG, v1_arm)}
@@ -610,7 +592,8 @@ def test_challenge_experiment_never_falls_back_to_v1_on_the_same_page():
     assert DESTINATION_FLAG not in [call["key"] for call in result["flagCalls"]]
     assert result["links"]["sales"].startswith("https://botspot.trade/agents?")
     assert result["links"]["bootcamp"].startswith("https://botspot.trade/challenges?")
-    assert len(result["trailers"]) == 1
+    assert result["trailersCount"] == 0
+    assert result["iframesCount"] == 0
     assert len(result["ribbons"]) == 1
 
 
@@ -652,79 +635,116 @@ def test_challenge_control_arm_routes_to_winning_agents_and_marketplace(path, ex
     assert {(c["flag"], c["arm"]) for c in result["clicks"]} == {(CHALLENGE_FLAG, "control")}
 
 
-TRAILER_COPY = {
-    "control": (
-        "AI TRADING BOOTCAMP",
-        "AI Trading Bootcamp Trailer",
-        "Watch the AI Trading Bootcamp trailer and see how traders build, backtest, and deploy bots.",
-        "See the Bootcamp",
-        "https://botspot.trade/courses/ai-trading-bootcamp",
-        "bootcamp",
-    ),
-    "challenge": (
-        "FREE WEEKLY LIVE BUILD",
-        "Watch Rob Grzesik build an AI trading bot live",
-        "Watch Rob Grzesik, creator of LumiBot, build, backtest, and review a strategy live on Zoom every week. Free, no credit card.",
-        "Save a Free Seat",
-        "https://botspot.trade/challenges",
-        "challenge",
-    ),
-}
-
-
 @pytest.mark.parametrize("arm", ["control", "challenge"])
-def test_trailer_shows_once_right_after_the_first_mcp_callout(arm):
-    eyebrow, heading, text, link_text, link_base, destination = TRAILER_COPY[arm]
-    result = run_docs_experiment({CHALLENGE_FLAG: arm, DESTINATION_FLAG: "test"}, flag_callbacks=2)
+@pytest.mark.parametrize(
+    "path",
+    [
+        "/index.html",
+        "/brokers.schwab.html",
+        "/botspot_mcp.html",
+        "/claude_code_codex_cursor.html",
+        "/brokers.ccxt.okx.html",
+        "/backtesting.html",
+        "/agents.html",
+        "/agents_example_insider_trading_bot.html",
+        "/agents_example_0dte_options_ai_trading_bot.html",
+    ],
+)
+def test_docs_never_inject_inline_youtube_video_or_replay_cards(arm, path):
+    """Rob Dec 13 rule: zero inline YouTube replay or Watch Walkthrough video boxes on docs pages."""
+    result = run_docs_experiment(
+        {CHALLENGE_FLAG: arm, DESTINATION_FLAG: "test"},
+        path=path,
+        flag_callbacks=2,
+    )
+    assert result["trailersCount"] == 0, f"unexpected video trailer card injected on {path} ({arm})"
+    assert result["iframesCount"] == 0, f"unexpected iframe injected on {path} ({arm})"
+    if arm == "challenge":
+        assert len(result["ribbons"]) == 1
+        assert result["footerChallengeHref"] == tagged(FOOTER_CHALLENGE_URL, CHALLENGE_FLAG, "challenge")
+    else:
+        assert result["ribbons"] == []
+        assert result["footerChallengeHref"] == FOOTER_CHALLENGE_URL
 
-    assert len(result["trailers"]) == 1, "one trailer per page, even when flags load twice"
-    trailer = result["trailers"][0]
-    assert trailer["afterFirstCallout"]
-    assert trailer["eyebrow"] == eyebrow
-    assert trailer["title"] == heading
-    iframe = trailer["iframe"]
-    assert iframe["src"] == TRAILER_SRC
-    assert iframe["title"] == "AI Trading Bootcamp trailer"
-    assert iframe["loading"] == "lazy"
-    assert "allowfullscreen" in iframe
-    assert trailer["text"] == text
-    assert trailer["linkCount"] == 1
-    assert trailer["linkText"] == link_text
-    assert "lumibot-bootcamp-trailer-cta" in (trailer["linkClass"] or "").split()
-    assert trailer["linkHref"] == tagged(
-        f"{link_base}?utm_source=documentation&utm_medium=docs&utm_campaign=lumibot_ai_trading&utm_content=trailer",
-        CHALLENGE_FLAG, arm)
-    for copy_piece in (eyebrow, heading, trailer["text"], trailer["linkText"]):
-        assert chr(0x2014) not in copy_piece and chr(0x2013) not in copy_piece  # no em/en dashes
-        assert "self-paced" not in copy_piece.lower() and "no pressure" not in copy_piece.lower()
 
-    trailer_clicks = [c for c in result["clicks"] if c["utmContent"] == "trailer"]
-    assert [(c["destination"], c["flag"], c["arm"]) for c in trailer_clicks] == [
-        (destination, CHALLENGE_FLAG, arm)]
+def test_video_poster_assets_and_youtube_embeds_are_absent_from_docs_static_assets():
+    removed_posters = (
+        "lumibot-challenge-replay-poster.jpg",
+        "lumibot-live-build-poster.jpg",
+        "lumibot-video-agents.jpg",
+        "lumibot-video-brokers.jpg",
+        "lumibot-video-crypto.jpg",
+        "lumibot-video-mcp.jpg",
+        "lumibot-video-options.jpg",
+        "lumibot-bootcamp-trailer-poster.webp",
+    )
+    for filename in removed_posters:
+        assert not (DOCSRC / "_html" / filename).exists(), f"deleted poster must not exist: {filename}"
+
+    js = POSTHOG_JS.read_text(encoding="utf-8")
+    css = CUSTOM_CSS.read_text(encoding="utf-8")
+    for forbidden in (
+        "youtube.com/embed",
+        "youtube-nocookie.com",
+        "i.ytimg.com",
+        "Watch Walkthrough",
+        "Watch Replay",
+        "Watch Last Week",
+        "lumibot-bootcamp-trailer",
+    ):
+        assert forbidden.lower() not in js.lower(), f"posthog.js still contains {forbidden!r}"
+        assert forbidden.lower() not in css.lower(), f"custom.css still contains {forbidden!r}"
 
 
 def test_challenge_ribbon_shows_only_in_challenge_arm_and_is_dismissible():
     challenge = run_docs_experiment({CHALLENGE_FLAG: "challenge"}, flag_callbacks=2)
     assert len(challenge["ribbons"]) == 1
+    assert challenge["trailersCount"] == 0
+    assert challenge["iframesCount"] == 0
     ribbon = challenge["ribbons"][0]
     assert ribbon["arm"] == "challenge"
+    assert ribbon["ariaLabel"] == "Free Weekly AI Trading Competition"
     assert ribbon["atTopOfBody"] is True
-    assert ribbon["badge"] == "FREE LIVE BUILD"
-    assert ribbon["desktopCopy"] == "Watch Rob Grzesik (creator of LumiBot) build and backtest an AI trading bot live"
-    assert ribbon["mobileCopy"] == "Live AI Bot Build"
-    assert ribbon["ctaDesktop"] == "Save a Free Seat"
-    assert ribbon["ctaMobile"] == "Save Free Seat"
+    assert ribbon["hasBadge"] is False
+    assert ribbon["prize"] == "Win $50"
+    assert ribbon["sep"] == "\u00b7"
+    assert ribbon["desktopCopy"] == "Beat Rob in the Free Weekly AI Trading Competition"
+    assert ribbon["mobileCopy"] == "Free AI Trading Competition"
+    assert ribbon["ctaDesktop"] == "Join Free \u2192"
+    assert ribbon["ctaMobile"] == "Join Free \u2192"
     assert ribbon["ctaHref"] == (
         "https://botspot.trade/challenges?utm_source=documentation&utm_medium=docs_ribbon"
         "&utm_campaign=lumibot_ai_trading&utm_content=top_ribbon"
         "&utm_exp_flag=lumibot_docs_challenge_ab_v1&utm_exp_arm=challenge"
     )
     assert ribbon["hasClose"] is True
-    for piece in (ribbon["badge"], ribbon["desktopCopy"], ribbon["mobileCopy"], ribbon["ctaDesktop"], ribbon["ctaMobile"]):
+    banned_tokens = (
+        " ".join(("live", "build")),
+        " ".join(("free", "live")),
+        "watch walkthrough",
+        "1-week",
+        "thu 8 pm",
+    )
+    for piece in (
+        ribbon["ariaLabel"],
+        ribbon["prize"],
+        ribbon["desktopCopy"],
+        ribbon["mobileCopy"],
+        ribbon["ctaDesktop"],
+        ribbon["ctaMobile"],
+    ):
         assert chr(0x2014) not in piece and chr(0x2013) not in piece
+        assert " - " not in piece
+        for token in banned_tokens:
+            assert token not in piece.lower()
 
     ribbon_clicks = [c for c in challenge["clicks"] if c["utmContent"] == "top_ribbon"]
     assert [(c["destination"], c["flag"], c["arm"]) for c in ribbon_clicks] == [
+        ("challenge", CHALLENGE_FLAG, "challenge")
+    ]
+
+    footer_clicks = [c for c in challenge["clicks"] if c["utmContent"] == "every_page_note_challenge"]
+    assert [(c["destination"], c["flag"], c["arm"]) for c in footer_clicks] == [
         ("challenge", CHALLENGE_FLAG, "challenge")
     ]
 
@@ -733,105 +753,63 @@ def test_challenge_ribbon_shows_only_in_challenge_arm_and_is_dismissible():
     assert dismissed["ribbons"] == []
     assert dismissed["storage"].get("lumibot_challenge_ribbon_dismissed_v1") == "1"
 
-    # A return load with dismissal already stored skips the ribbon while keeping the trailer card.
+    # A return load with dismissal already stored skips the ribbon cleanly.
     reloaded = run_docs_experiment({CHALLENGE_FLAG: "challenge"}, dismissed_ribbon=True)
     assert reloaded["ribbons"] == []
-    assert len(reloaded["trailers"]) == 1
+    assert reloaded["trailersCount"] == 0
 
-    # Switching from challenge to control removes the ribbon.
+    # Switching from challenge to control removes the ribbon and untags the footer CTA.
     switched_back = run_docs_experiment([{CHALLENGE_FLAG: "challenge"}, {CHALLENGE_FLAG: "control"}])
     assert switched_back["ribbons"] == []
-
-
-def test_trailer_needs_the_challenge_flag_and_a_callout_or_ai_example_page():
-    assert run_docs_experiment({DESTINATION_FLAG: "test"})["trailers"] == []
-    assert run_docs_experiment({DESTINATION_FLAG: "control"})["trailers"] == []
-
-    no_callout = run_docs_experiment(
-        {CHALLENGE_FLAG: "challenge"}, layout=[*AUTHORED_LINKS, subsection("h2", "Below", 1500)],
-        callout_bottom=500)
-    assert no_callout["trailers"] == []
-    assert no_callout["links"]["sales"].startswith("https://botspot.trade/agents?")
-    assert no_callout["links"]["bootcamp"].startswith("https://botspot.trade/challenges?")
-
-    # AI example pages without an MCP callout still get the Challenge card at the end of the article.
-    ai_example = run_docs_experiment(
-        {CHALLENGE_FLAG: "challenge"},
-        path="/agents_example_nancy_pelosi_trading_bot.html",
-        layout=[*AUTHORED_LINKS, subsection("h2", "Good to know", 1500)],
-    )
-    assert len(ai_example["trailers"]) == 1
-    assert ai_example["trailers"][0]["placement"] == "end of article"
-    assert ai_example["trailers"][0]["insideArticle"] is True
-
-    # If the arm ever changes on a flag refresh, the copy follows it and stays single.
-    switched = run_docs_experiment([{CHALLENGE_FLAG: "control"}, {CHALLENGE_FLAG: "challenge"}])
-    assert [t["linkText"] for t in switched["trailers"]] == ["Save a Free Seat"]
+    assert switched_back["footerChallengeHref"] == FOOTER_CHALLENGE_URL
 
 
 def test_local_preview_query_params_work_only_on_localhost_without_posthog():
     local = run_docs_experiment(
         {},
         host="http://127.0.0.1:8765",
-        path="/index.html?challenge_ab=challenge",
+        path="/brokers.schwab.html?challenge_ab=challenge",
         flag_callbacks=0,
     )
     assert local["flagCalls"] == []
     assert local["clicks"] == []
     assert len(local["ribbons"]) == 1
-    assert len(local["trailers"]) == 1
-    assert local["trailers"][0]["linkText"] == "Save a Free Seat"
+    assert local["trailersCount"] == 0
+    assert local["iframesCount"] == 0
 
     # On production host, query params never override missing PostHog flags.
     prod = run_docs_experiment(
         {},
         host="https://lumibot.lumiwealth.com",
-        path="/index.html?challenge_ab=challenge",
+        path="/brokers.schwab.html?challenge_ab=challenge",
     )
     assert prod["ribbons"] == []
-    assert prod["trailers"] == []
+    assert prod["trailersCount"] == 0
 
 
-@pytest.mark.parametrize(
-    "callout_bottom, layout, expected",
-    [
-        # 1. The callout ends below the viewport: right after it.
-        (900, ["callout", subsection("h2", "Setup", 1500), "sales"], "after first callout"),
-        # 2. The callout is visible: before the first h2 below the viewport. Visible
-        #    headings are skipped, and so are h3s when the page has h2s.
-        (500, ["callout", subsection("h2", "Visible", 600), subsection("h3", "Small", 900), "sales",
-               subsection("h2", "Below", 1200), subsection("h2", "Later", 2000)], "before section Below"),
-        # 2b. A page with no h2 uses its h3s.
-        (500, ["callout", subsection("h3", "Visible", 600), subsection("h3", "Below", 1000)],
-         "before section Below"),
-        # 3. No such heading below the viewport: end of the article, before the footer.
-        (500, ["callout", subsection("h2", "Visible", 600), subsection("h3", "Below but h3", 1500)],
-         "end of article"),
-    ],
-    ids=["callout-below-viewport", "first-h2-below-viewport", "h3-when-no-h2", "end-of-article"],
-)
-def test_trailer_never_moves_what_the_reader_can_see(callout_bottom, layout, expected):
-    result = run_docs_experiment(
-        {CHALLENGE_FLAG: "challenge", DESTINATION_FLAG: "test"}, layout=layout,
-        callout_bottom=callout_bottom, inner_height=800, flag_callbacks=2)
-    assert [t["placement"] for t in result["trailers"]] == [expected]
-    assert result["trailers"][0]["insideArticle"]
-
-
-def test_trailer_styles_use_docs_theme_variables():
+def test_challenge_ribbon_and_footer_styles_use_docs_theme_variables():
     css = CUSTOM_CSS.read_text(encoding="utf-8")
-    block = re.search(r"\.lumibot-bootcamp-trailer\s*\{([^}]*)\}", css)
-    assert block, "custom.css must style the injected trailer"
-    assert "max-width: 720px" in block.group(1)
-    assert "var(--color-background-secondary)" in block.group(1)
-    assert "var(--color-background-border)" in block.group(1)
-    frame = re.search(r"\.lumibot-bootcamp-trailer-frame\s*\{([^}]*)\}", css)
-    assert frame and "var(--color-background-" in frame.group(1)
-    cta = re.search(r"\.lumibot-bootcamp-trailer-cta[^{]*\{([^}]*)\}", css)
-    assert cta and "#f59e0b" in cta.group(1) and "#08111f" in cta.group(1)
+    assert ".lumibot-bootcamp-trailer" not in css
+    assert ".lumibot-challenge-ribbon-badge" not in css
     ribbon = re.search(r"\.lumibot-challenge-ribbon\s*\{([^}]*)\}", css)
-    assert ribbon and "var(--color-background-secondary)" in ribbon.group(1)
-    assert "var(--color-background-border)" in ribbon.group(1)
-    assert "var(--color-foreground-primary)" in ribbon.group(1)
+    assert ribbon
+    ribbon_body = ribbon.group(1).lower()
+    assert "#0b1220" in ribbon_body and "#131f38" in ribbon_body
+    assert "rgba(245, 158, 11, 0.35)" in ribbon_body
+    ribbon_prize = re.search(r"\.lumibot-challenge-ribbon-prize\s*\{([^}]*)\}", css)
+    assert ribbon_prize
+    prize_body = ribbon_prize.group(1).lower()
+    assert "#fbbf24" in prize_body
+    assert "border-radius" not in prize_body
+    assert "border:" not in prize_body
+    ribbon_cta = re.search(r"\.lumibot-challenge-ribbon-cta[^{]*\{([^}]*)\}", css)
+    assert ribbon_cta
+    cta_body = ribbon_cta.group(1).lower()
+    assert "#f59e0b" in cta_body and "#0b1220" in cta_body
+    site_note = re.search(r"\.lumibot-site-note\s*\{([^}]*)\}", css)
+    assert site_note and "var(--color-background-secondary)" in site_note.group(1)
+    assert "var(--color-background-border)" in site_note.group(1)
+    note_primary = re.search(r"\.lumibot-site-note-btn-primary[^{]*\{([^}]*)\}", css)
+    assert note_primary and "#f59e0b" in note_primary.group(1) and "#08111f" in note_primary.group(1)
     for forbidden_rust in ("#c2410c", "#ea580c", "#9a3412"):
         assert forbidden_rust not in css.lower()

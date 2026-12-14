@@ -14,7 +14,7 @@ Write your own trading rules, let AI agents make decisions, or combine both.
 Backtest on historical data, inspect trades and results, and use the same
 strategy class with a supported broker for paper or live trading.
 
-**Full docs:** [lumibot.lumiwealth.com](https://lumibot.lumiwealth.com/?utm_source=github&utm_medium=readme&utm_campaign=lumibot&utm_content=top_docs_link) · **Managed cloud:** [BotSpot.trade](https://botspot.trade/agents?utm_source=github&utm_medium=readme&utm_campaign=lumibot&utm_content=top_text_link) · **MCP:** [BotSpot for AI coding agents](https://botspot.trade/agents?utm_source=github&utm_medium=readme&utm_campaign=lumibot&utm_content=top_mcp_link) · **Free live build:** [AI Trading Challenge](https://botspot.trade/challenges?utm_source=github&utm_medium=readme&utm_campaign=lumibot&utm_content=top_challenge_link)
+**Full docs:** [lumibot.lumiwealth.com](https://lumibot.lumiwealth.com/?utm_source=github&utm_medium=readme&utm_campaign=lumibot&utm_content=top_docs_link) · **Managed cloud:** [BotSpot.trade](https://botspot.trade/agents?utm_source=github&utm_medium=readme&utm_campaign=lumibot&utm_content=top_text_link) · **MCP:** [BotSpot for AI coding agents](https://botspot.trade/agents?utm_source=github&utm_medium=readme&utm_campaign=lumibot&utm_content=top_mcp_link) · **Free Weekly Competition (Win $50):** [Join Free](https://botspot.trade/challenges?utm_source=github&utm_medium=readme&utm_campaign=weekly_competition)
 
 Read this in [中文](README.zh-CN.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Português](README.pt.md) · [Русский](README.ru.md)
 
@@ -51,18 +51,15 @@ For local coding help, install the free [LumiBot trading skills](https://github.
 Your running strategy's agents can get research tools too:
 [give them BotSpot MCP superpowers](#strategy-botspot-research).
 
-## Build Faster or Watch Live
-
-| Path | What you get | Start here |
-| --- | --- | --- |
-| **BotSpot Cloud & MCP** | Hosted backtests, SEC and market data, scheduled cloud execution, and MCP for Claude, ChatGPT, Codex, and Cursor. | [Explore BotSpot Cloud & MCP](https://botspot.trade/agents?utm_source=github&utm_medium=readme&utm_campaign=lumibot&utm_content=split_table_mcp) |
-| **Free Weekly Live Build (AI Trading Challenge)** | Watch Rob Grzesik (creator of LumiBot) build, backtest, and review an AI trading strategy live on Zoom every week. Free, no credit card. | [Save a Free Seat](https://botspot.trade/challenges?utm_source=github&utm_medium=readme&utm_campaign=lumibot&utm_content=split_table_challenge) |
-
 ## Three ways to build a strategy
 
 - **[AI-native strategies](#run-your-first-ai-backtest):** write prompts for trading agents.
 - **[Python strategies](#backtest-a-strategy):** write your rules in Python.
 - **[Hybrid strategies](#build-a-hybrid-strategy):** combine Python rules and AI decisions.
+
+## Free Weekly AI Trading Competition
+
+Compete against Rob Grzesik (creator of LumiBot) in our free weekly AI trading competition using your broker or a free practice account for a chance to win $50. **[Join the Free Competition](https://botspot.trade/challenges?utm_source=github&utm_medium=readme&utm_campaign=weekly_competition)**
 
 ## Run your first AI backtest
 
@@ -148,7 +145,7 @@ news and SEC documents, Marketplace strategies and Community knowledge through
 one free connection.
 
 <p align="center">
-  <img src="docs/assets/readme/botspot_mcp_superpowers.png" alt="BotSpot MCP gives LumiBot agents Research, Marketplace and Community tools. Free to connect." width="640">
+  <img src="https://raw.githubusercontent.com/Lumiwealth/lumibot/dev/docs/assets/readme/botspot_mcp_superpowers.png" alt="BotSpot MCP gives LumiBot agents Research, Marketplace and Community tools. Free to connect." width="640">
 </p>
 
 Already connected BotSpot to Codex, Claude Code or Cursor? Tell it:
@@ -287,16 +284,16 @@ For full setup guides, broker tutorials, AI-agent docs, examples, and deployment
 **[Join the free challenge](https://botspot.trade/challenges?utm_source=github&utm_medium=readme&utm_campaign=lumibot_ai_trading&utm_content=free_challenge)** with Rob Grzesik, creator of LumiBot. Follow the training and learn how to turn an idea into an AI trading strategy.
 
 <p align="center">
-<a href="https://botspot.trade/challenges?utm_source=github&utm_medium=readme&utm_campaign=lumibot_ai_trading&utm_content=free_challenge_image"><img src="docs/assets/ai-trading/free-challenge.png" alt="Build your first AI trading bot with Rob Grzesik. Join the FREE challenge." width="640"></a>
+<a href="https://botspot.trade/challenges?utm_source=github&utm_medium=readme&utm_campaign=lumibot_ai_trading&utm_content=free_challenge_image"><img src="https://raw.githubusercontent.com/Lumiwealth/lumibot/dev/docs/assets/ai-trading/free-challenge.png" alt="Build your first AI trading bot with Rob Grzesik. Join the FREE challenge." width="640"></a>
 </p>
 
 Looking for deeper training? [Explore the AI Trading Bootcamp](https://botspot.trade/courses/ai-trading-bootcamp?utm_source=github&utm_medium=readme&utm_campaign=lumibot_ai_trading&utm_content=bootcamp). Prefer a hosted workspace? [Explore BotSpot](https://botspot.trade/agents?utm_source=github&utm_medium=readme&utm_campaign=lumibot_ai_trading&utm_content=hosted).
 
 <p align="center">
   <strong>🌐 Community</strong><br><br>
-  <a href="https://www.reddit.com/r/BotSpotTrade/"><img src="docs/assets/community/reddit.svg" alt="Reddit" width="20" height="20"> Reddit Community</a>
+  <a href="https://www.reddit.com/r/BotSpotTrade/"><img src="https://raw.githubusercontent.com/Lumiwealth/lumibot/dev/docs/assets/community/reddit.svg" alt="Reddit" width="20" height="20"> Reddit Community</a>
   &nbsp;&nbsp;&nbsp;
-  <a href="https://discord.gg/4R9j6T3PN8"><img src="docs/assets/community/discord.svg" alt="Discord" width="20" height="20"> Discord Community</a>
+  <a href="https://discord.gg/4R9j6T3PN8"><img src="https://raw.githubusercontent.com/Lumiwealth/lumibot/dev/docs/assets/community/discord.svg" alt="Discord" width="20" height="20"> Discord Community</a>
 </p>
 
 
@@ -316,7 +313,7 @@ Learn to build, backtest, and deploy trading strategies using AI. Join 2,400+ tr
 
 <p align="center">
   <a href="https://botspot.trade/courses/ai-trading-bootcamp?utm_source=github&utm_medium=readme&utm_campaign=lumibot_ai_trading&utm_content=readme_bootcamp_image">
-    <img src="docs/assets/ai-trading/rob-bootcamp-teams.png" alt="Rob Grzesik, creator of LumiBot. Explore the AI Trading Bootcamp" width="640">
+    <img src="https://raw.githubusercontent.com/Lumiwealth/lumibot/dev/docs/assets/ai-trading/rob-bootcamp-teams.png" alt="Rob Grzesik, creator of LumiBot. Explore the AI Trading Bootcamp" width="640">
   </a>
 </p>
 

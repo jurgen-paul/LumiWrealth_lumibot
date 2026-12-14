@@ -60,6 +60,12 @@ def test_backtest_finished_tip_says_what_botspot_adds_and_links_it():
     assert "cloud" in message and "paper or real-money" in message
     assert "utm_content=backtest_finished" in message
     assert "lumibot connect botspot" in message
+    assert "https://botspot.trade/challenges?utm_source=lumibot_cli&utm_medium=tearsheet" in message
+    assert "Free Weekly AI Trading Competition (Win $50)" in message
+    assert "1-week" not in message.lower()
+    assert " ".join(("live", "build")) not in message.lower()
+    assert " ".join(("live", "ai", "build")) not in message.lower()
+    assert "\u2014" not in message and "\u2013" not in message
 
 
 def test_tip_shows_once_per_process():
@@ -232,6 +238,12 @@ def test_tearsheet_footer_is_added_once_with_a_tracked_link(tmp_path):
     assert html.count('class="botspot-tip"') == 1
     assert html.index('class="botspot-tip"') < html.index("</body>")
     assert "utm_medium=tearsheet" in html and "utm_content=tearsheet_footer" in html
+    assert "https://botspot.trade/challenges?utm_source=lumibot_cli&utm_medium=tearsheet" in html
+    assert "Free Weekly AI Trading Competition (Win $50)" in html
+    assert "1-week" not in html.lower()
+    assert "Join Free" in html
+    assert " ".join(("live", "build")) not in html.lower()
+    assert "\u2014" not in html and "\u2013" not in html
 
 
 def test_tearsheet_footer_is_never_added_on_botspot(tmp_path, monkeypatch):

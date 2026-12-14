@@ -107,24 +107,6 @@
     return /\/agents_example[^/]*\.html$/i.test(path) || /\/agents_examples\.html$/i.test(path);
   }
 
-  function isSingleAiExamplePage(pathname) {
-    var path = String(pathname || "");
-    return /\/agents_example_[^/]+\.html$/i.test(path);
-  }
-
-  function findMainArticle() {
-    if (typeof document === "undefined" || !document.querySelector) {
-      return null;
-    }
-    var main = null;
-    try {
-      main = document.querySelector('article[role="main"]');
-    } catch (error) {
-      main = null;
-    }
-    return main || document.querySelector("article");
-  }
-
   function rewriteBotspotDestinationUrl(href, pagePathname, arm) {
     if (!href) {
       return href;
@@ -161,7 +143,6 @@
     for (var i = 0; i < links.length; i++) {
       var anchor = links[i];
       if (
-        anchor.getAttribute("data-trailer-link") === "1" ||
         anchor.getAttribute("data-ribbon-link") === "1" ||
         isRunInBotspotLink(anchor)
       ) {
@@ -186,27 +167,8 @@
   // unlaunched draft), the destination test runs exactly as before.
   var CHALLENGE_AB_FLAG = "lumibot_docs_challenge_ab_v1";
   var CHALLENGE_URL = "https://botspot.trade/challenges";
-  var BOOTCAMP_URL = "https://botspot.trade/courses/ai-trading-bootcamp";
-  var TRAILER_EMBED_URL = "https://www.youtube-nocookie.com/embed/FitcOYOth4k?rel=0&modestbranding=1&playsinline=1";
-  var TRAILER_CLASS = "lumibot-bootcamp-trailer";
   var RIBBON_CLASS = "lumibot-challenge-ribbon";
   var RIBBON_DISMISS_KEY = "lumibot_challenge_ribbon_dismissed_v1";
-  var TRAILER_COPY = {
-    control: {
-      eyebrow: "AI TRADING BOOTCAMP",
-      title: "AI Trading Bootcamp Trailer",
-      text: "Watch the AI Trading Bootcamp trailer and see how traders build, backtest, and deploy bots.",
-      link: "See the Bootcamp",
-      url: BOOTCAMP_URL
-    },
-    challenge: {
-      eyebrow: "FREE WEEKLY LIVE BUILD",
-      title: "Watch Rob Grzesik build an AI trading bot live",
-      text: "Watch Rob Grzesik, creator of LumiBot, build, backtest, and review a strategy live on Zoom every week. Free, no credit card.",
-      link: "Save a Free Seat",
-      url: CHALLENGE_URL
-    }
-  };
   // Click events report the experiment that actually shaped this page.
   var activeDestinationFlag = DESTINATION_AB_FLAG;
   var activeChallengeArm = "";
@@ -324,7 +286,6 @@
     for (var i = 0; i < links.length; i++) {
       var anchor = links[i];
       if (
-        anchor.getAttribute("data-trailer-link") === "1" ||
         anchor.getAttribute("data-ribbon-link") === "1" ||
         isRunInBotspotLink(anchor)
       ) {
@@ -334,6 +295,19 @@
         anchor.setAttribute("data-orig-href", anchor.href);
       }
       var originalHref = anchor.getAttribute("data-orig-href") || anchor.href;
+      if (anchor.getAttribute("data-footer-challenge-link") === "1") {
+        try {
+          var taggedFooterHref = arm === "challenge"
+            ? tagChallengeExperiment(new URL(originalHref), "challenge")
+            : originalHref;
+          if (taggedFooterHref && taggedFooterHref !== anchor.href) {
+            anchor.href = taggedFooterHref;
+          }
+        } catch (error) {
+          // Keep original footer link if URL parsing fails.
+        }
+        continue;
+      }
       if (arm === "challenge" && isEducationHref(originalHref) && hasSiblingChallengeLink(anchor)) {
         if (anchor.href !== originalHref) {
           anchor.href = originalHref;
@@ -386,25 +360,31 @@
     var ribbon = document.createElement("div");
     ribbon.className = RIBBON_CLASS;
     ribbon.setAttribute("role", "region");
-    ribbon.setAttribute("aria-label", "Free Weekly Live Build");
+    ribbon.setAttribute("aria-label", "Free Weekly AI Trading Competition");
     ribbon.setAttribute("data-experiment-arm", "challenge");
 
     var inner = document.createElement("div");
     inner.className = RIBBON_CLASS + "-inner";
 
-    var badge = document.createElement("span");
-    badge.className = RIBBON_CLASS + "-badge";
-    badge.textContent = "FREE LIVE BUILD";
-    inner.appendChild(badge);
+    var prize = document.createElement("span");
+    prize.className = RIBBON_CLASS + "-prize";
+    prize.textContent = "Win $50";
+    inner.appendChild(prize);
+
+    var sep = document.createElement("span");
+    sep.className = RIBBON_CLASS + "-sep";
+    sep.setAttribute("aria-hidden", "true");
+    sep.textContent = "\u00b7";
+    inner.appendChild(sep);
 
     var desktopCopy = document.createElement("span");
     desktopCopy.className = RIBBON_CLASS + "-copy-desktop";
-    desktopCopy.textContent = "Watch Rob Grzesik (creator of LumiBot) build and backtest an AI trading bot live";
+    desktopCopy.textContent = "Beat Rob in the Free Weekly AI Trading Competition";
     inner.appendChild(desktopCopy);
 
     var mobileCopy = document.createElement("span");
     mobileCopy.className = RIBBON_CLASS + "-copy-mobile";
-    mobileCopy.textContent = "Live AI Bot Build";
+    mobileCopy.textContent = "Free AI Trading Competition";
     inner.appendChild(mobileCopy);
 
     var ctaUrl = new URL(CHALLENGE_URL);
@@ -420,12 +400,12 @@
 
     var ctaDesktop = document.createElement("span");
     ctaDesktop.className = RIBBON_CLASS + "-cta-desktop";
-    ctaDesktop.textContent = "Save a Free Seat";
+    ctaDesktop.textContent = "Join Free \u2192";
     cta.appendChild(ctaDesktop);
 
     var ctaMobile = document.createElement("span");
     ctaMobile.className = RIBBON_CLASS + "-cta-mobile";
-    ctaMobile.textContent = "Save Free Seat";
+    ctaMobile.textContent = "Join Free \u2192";
     cta.appendChild(ctaMobile);
     inner.appendChild(cta);
 
@@ -471,129 +451,6 @@
     }
   }
 
-  function buildBootcampTrailer(arm) {
-    var copy = TRAILER_COPY[arm];
-    var block = document.createElement("div");
-    block.className = TRAILER_CLASS;
-    block.setAttribute("data-experiment-arm", arm);
-
-    var header = document.createElement("div");
-    header.className = TRAILER_CLASS + "-header";
-    var eyebrow = document.createElement("div");
-    eyebrow.className = TRAILER_CLASS + "-eyebrow";
-    eyebrow.textContent = copy.eyebrow;
-    var heading = document.createElement("div");
-    heading.className = TRAILER_CLASS + "-title";
-    heading.textContent = copy.title;
-    header.appendChild(eyebrow);
-    header.appendChild(heading);
-    block.appendChild(header);
-
-    var frame = document.createElement("div");
-    frame.className = TRAILER_CLASS + "-frame";
-    var iframe = document.createElement("iframe");
-    iframe.setAttribute("title", "AI Trading Bootcamp trailer");
-    iframe.setAttribute("loading", "lazy");
-    iframe.setAttribute("allow", "accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share");
-    iframe.setAttribute("allowfullscreen", "");
-    iframe.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
-    iframe.setAttribute("src", TRAILER_EMBED_URL);
-    frame.appendChild(iframe);
-    block.appendChild(frame);
-
-    var linkUrl = new URL(copy.url);
-    linkUrl.searchParams.set("utm_source", "documentation");
-    linkUrl.searchParams.set("utm_medium", "docs");
-    linkUrl.searchParams.set("utm_campaign", "lumibot_ai_trading");
-    linkUrl.searchParams.set("utm_content", "trailer");
-    var link = document.createElement("a");
-    link.className = TRAILER_CLASS + "-cta";
-    link.setAttribute("data-trailer-link", "1");
-    link.href = tagChallengeExperiment(linkUrl, arm);
-    link.textContent = copy.link;
-
-    var footer = document.createElement("div");
-    footer.className = TRAILER_CLASS + "-footer";
-    var text = document.createElement("p");
-    text.className = TRAILER_CLASS + "-text";
-    text.textContent = copy.text;
-    footer.appendChild(text);
-    footer.appendChild(link);
-    block.appendChild(footer);
-    return block;
-  }
-
-  // Where the trailer goes, chosen so it never moves anything the reader can
-  // currently see (no layout shift): always below the bottom of the viewport.
-  function findTrailerSpot(callout) {
-    var viewportBottom = window.innerHeight || 0;
-    // 1. The callout ends below the viewport: right after it.
-    if (callout.getBoundingClientRect().bottom > viewportBottom) {
-      return { parent: callout.parentNode, before: callout.nextSibling };
-    }
-    var article = findMainArticle();
-    if (!article) {
-      return null;
-    }
-    // 2. Before the first section heading below the viewport: h2, or h3 when
-    // the page has no h2.
-    var headings = article.querySelectorAll("h2");
-    if (!headings.length) {
-      headings = article.querySelectorAll("h3");
-    }
-    for (var i = 0; i < headings.length; i++) {
-      if (headings[i].getBoundingClientRect().top > viewportBottom) {
-        // Sphinx wraps each heading in its own section. Going before that
-        // section keeps "#section" links landing on the heading.
-        var parent = headings[i].parentNode;
-        var target = parent && parent.tagName === "SECTION" ? parent : headings[i];
-        return { parent: target.parentNode, before: target };
-      }
-    }
-    // 3. Otherwise the end of the article, before the footer and the
-    // previous/next links (both sit outside the article).
-    return { parent: article, before: null };
-  }
-
-  function showBootcampTrailer(arm) {
-    if (!document.querySelector || !document.createElement) {
-      return;
-    }
-    // Once per page: on pages with the shared BotSpot MCP callout
-    // (docsrc/_snippets/botspot_mcp_callout.rst), or calmly at the bottom of
-    // individual AI example pages (agents_example_*.html) without colliding
-    // with .botspot-run-in-botspot.
-    var existing = document.querySelector("." + TRAILER_CLASS);
-    if (existing) {
-      if (existing.getAttribute("data-experiment-arm") !== arm) {
-        // Same spot, new copy: nothing else on the page moves.
-        if (existing.parentNode && existing.parentNode.insertBefore) {
-          existing.parentNode.insertBefore(buildBootcampTrailer(arm), existing);
-          existing.parentNode.removeChild(existing);
-        }
-      }
-      return;
-    }
-    var callout = document.querySelector(".botspot-mcp-callout");
-    var spot = null;
-    if (callout && callout.parentNode) {
-      spot = findTrailerSpot(callout);
-    } else if (isSingleAiExamplePage(window.location.pathname)) {
-      var article = findMainArticle();
-      if (article) {
-        spot = { parent: article, before: null };
-      }
-    }
-    if (spot && spot.parent) {
-      var card = buildBootcampTrailer(arm);
-      if (spot.before == null) {
-        spot.parent.appendChild(card);
-      } else {
-        spot.parent.insertBefore(card, spot.before);
-      }
-    }
-  }
-
   // Returns true when this visitor is in the challenge experiment. Once a page
   // has used it, later flag refreshes keep it, so the destination test is never
   // read (and never exposed) on that page.
@@ -618,7 +475,6 @@
       if (typeof document !== "undefined" && document.querySelectorAll) {
         applyChallengeAbLinks(arm);
         showChallengeRibbon(arm);
-        showBootcampTrailer(arm);
       }
     } catch (error) {
       // Stay out of the destination test even if this page is unusual.
@@ -637,6 +493,7 @@
   var RUN_IN_BOTSPOT_CLASS = "botspot-run-in-botspot";
   var RUN_IN_BOTSPOT_TEXT = "Run this bot in BotSpot";
   var RUN_IN_BOTSPOT_NOTE = "Copy it to your free BotSpot account and run it on paper or live. No setup.";
+  var RUN_IN_BOTSPOT_DIRECTORY_NOTE = "Open BotSpot Marketplace with a free account to run AI trading bots on paper or live. No setup.";
 
   function buildRunInBotspotUrl(listingUrl) {
     var parsed = new URL(listingUrl);
@@ -653,7 +510,7 @@
     try {
       var parsed = new URL(value);
       return parsed.protocol === "https:" && parsed.hostname === "botspot.trade" &&
-        parsed.pathname.indexOf("/marketplace/strategy/") === 0;
+        (parsed.pathname === "/marketplace" || parsed.pathname.indexOf("/marketplace/strategy/") === 0);
     } catch (error) {
       return false;
     }
@@ -694,7 +551,9 @@
 
     var note = document.createElement("p");
     note.className = RUN_IN_BOTSPOT_CLASS + "-note";
-    note.textContent = RUN_IN_BOTSPOT_NOTE;
+    note.textContent = listingUrl.indexOf("/marketplace/strategy/") !== -1
+      ? RUN_IN_BOTSPOT_NOTE
+      : RUN_IN_BOTSPOT_DIRECTORY_NOTE;
 
     placeholder.appendChild(link);
     placeholder.appendChild(note);
@@ -720,7 +579,6 @@
           if (typeof document !== "undefined" && document.querySelectorAll) {
             applyChallengeAbLinks(localChallengePreview);
             showChallengeRibbon(localChallengePreview);
-            showBootcampTrailer(localChallengePreview);
           }
         } catch (error) {
           // Preview errors must never break local docs inspection.

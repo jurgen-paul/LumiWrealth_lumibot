@@ -1,4 +1,4 @@
-<!-- entry-source-sha256: 09980c0f7ac436f23a6545792e870b97fa16b4bb3f614f73a45296c32ce013c2 -->
+<!-- entry-source-sha256: bfc8a9dcf14ddffe0ca55202648dd09b15ba3d2055e2d6061c6b2a51df2dff4c -->
 
 # LumiBot AI Trading
 
@@ -8,7 +8,7 @@
 
 O LumiBot é um framework Python gratuito e de código aberto para criar bots de trading. Escreva regras em Python, deixe os agentes de IA tomarem decisões ou combine os dois. Rode backtests históricos, examine decisões e operações e conecte uma corretora para operar em simulação ou com dinheiro real.
 
-**Documentação completa:** [lumibot.lumiwealth.com](https://lumibot.lumiwealth.com/?utm_source=github&utm_medium=readme&utm_campaign=lumibot&utm_content=top_docs_link) · **Nuvem gerenciada:** [BotSpot.trade](https://botspot.trade/agents?utm_source=github&utm_medium=readme&utm_campaign=lumibot&utm_content=top_text_link) · **MCP:** [BotSpot para agentes de código](https://botspot.trade/agents?utm_source=github&utm_medium=readme&utm_campaign=lumibot&utm_content=top_mcp_link) · **Sessão ao vivo gratuita:** [AI Trading Challenge](https://botspot.trade/challenges?utm_source=github&utm_medium=readme&utm_campaign=lumibot&utm_content=top_challenge_link)
+**Documentação completa:** [lumibot.lumiwealth.com](https://lumibot.lumiwealth.com/?utm_source=github&utm_medium=readme&utm_campaign=lumibot&utm_content=top_docs_link) · **Nuvem gerenciada:** [BotSpot.trade](https://botspot.trade/agents?utm_source=github&utm_medium=readme&utm_campaign=lumibot&utm_content=top_text_link) · **MCP:** [BotSpot para agentes de código](https://botspot.trade/agents?utm_source=github&utm_medium=readme&utm_campaign=lumibot&utm_content=top_mcp_link) · **Competição semanal gratuita (Ganhe US$ 50):** [Participar grátis](https://botspot.trade/challenges?utm_source=github&utm_medium=readme&utm_campaign=weekly_competition)
 
 Esta página resume o README em inglês e a página inicial da documentação. O código completo está no [README em inglês](README.md) e na [documentação](https://lumibot.lumiwealth.com/).
 
@@ -33,18 +33,15 @@ O BotSpot MCP oferece habilidades de criação, dados de pesquisa gratuitos, bac
 
 Para ajuda local de programação, instale as [habilidades gratuitas de trading LumiBot](https://github.com/Lumiwealth/lumibot-trading-skills). Para ferramentas de pesquisa dentro da estratégia, consulte o [guia BotSpot MCP](https://lumibot.lumiwealth.com/botspot_mcp.html).
 
-## Construa mais rápido ou assista ao vivo
-
-| Caminho | O que você recebe | Comece aqui |
-| --- | --- | --- |
-| **BotSpot Cloud & MCP** | Backtests hospedados, dados da SEC e de mercado, execução agendada na nuvem e MCP para Claude, ChatGPT, Codex e Cursor. | [Explorar BotSpot Cloud & MCP](https://botspot.trade/agents?utm_source=github&utm_medium=readme&utm_campaign=lumibot&utm_content=split_table_mcp) |
-| **Construção semanal ao vivo gratuita (AI Trading Challenge)** | Assista Rob Grzesik (criador do LumiBot) construir, testar e revisar uma estratégia de trading com IA ao vivo no Zoom toda semana. Gratuito, sem cartão de crédito. | [Garantir vaga gratuita](https://botspot.trade/challenges?utm_source=github&utm_medium=readme&utm_campaign=lumibot&utm_content=split_table_challenge) |
-
 ## Três maneiras de criar uma estratégia
 
 1. **[Estratégias nativas de IA](README.md#run-your-first-ai-backtest):** edite os prompts do agente de trading.
 2. **[Estratégias Python](README.md#backtest-a-strategy):** escreva as regras em Python.
 3. **[Estratégias híbridas](README.md#build-a-hybrid-strategy):** combine regras Python e decisões da IA.
+
+## Competição semanal gratuita de trading com IA
+
+Compita contra Rob Grzesik (criador do LumiBot) em nossa competição semanal gratuita de trading com IA usando sua corretora ou uma conta de prática gratuita para concorrer a US$ 50. **[Participar da competição gratuita](https://botspot.trade/challenges?utm_source=github&utm_medium=readme&utm_campaign=weekly_competition)**
 
 ## Primeiros passos
 
@@ -61,7 +58,7 @@ Os exemplos de IA exigem credenciais do modelo; as chamadas podem ter custo. Ope
 
 Conecte BotSpot MCP à sua estratégia LumiBot: dados econômicos, notícias, documentos da SEC, estratégias do Marketplace e conhecimento da comunidade.
 
-![Dê superpoderes aos seus agentes, de graça](docs/assets/readme/botspot_mcp_superpowers.png)
+![Dê superpoderes aos seus agentes, de graça](https://raw.githubusercontent.com/Lumiwealth/lumibot/dev/docs/assets/readme/botspot_mcp_superpowers.png)
 
 Seu assistente já está conectado ao BotSpot? Diga: “Conecte este projeto LumiBot ao BotSpot MCP.” Ele pode criar a chave API e salvar a configuração para você.
 
